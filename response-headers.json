@@ -1,0 +1,77 @@
+{
+  "/chi-docs/introduction.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/introduction.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/quickstart.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/quickstart.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/routing.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/routing.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/middleware.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/middleware.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/coverage.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/coverage.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/provenance.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/provenance.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/api/package-root.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/api/package-root.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/api/pkg-middleware.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/api/pkg-middleware.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/api.md": {
+    "Content-Type": "text/markdown; charset=utf-8",
+    "Link": "<https://reyxnal.github.io/chi-docs/api.html>; rel=\"canonical\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\""
+  },
+  "/chi-docs/documents.json": {
+    "Content-Type": "application/json; charset=utf-8"
+  },
+  "/chi-docs/llms.txt": {
+    "Content-Type": "text/plain; charset=utf-8"
+  },
+  "/chi-docs/llms-full.txt": {
+    "Content-Type": "text/plain; charset=utf-8"
+  },
+  "/chi-docs/introduction.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/introduction.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/quickstart.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/quickstart.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/routing.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/routing.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/middleware.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/middleware.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/coverage.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/coverage.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/provenance.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/provenance.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/api/package-root.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/api/package-root.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/api/pkg-middleware.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/api/pkg-middleware.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/api.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/api.md>; rel=\"alternate\"; type=\"text/markdown\", <https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  },
+  "/chi-docs/404.html": {
+    "Link": "<https://reyxnal.github.io/chi-docs/llms.txt>; rel=\"describedby\"; type=\"text/plain\""
+  }
+}

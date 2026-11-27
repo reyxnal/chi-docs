@@ -1,0 +1,16 @@
+# chi
+
+## Documentation
+
+- [Introduction](https://reyxnal.github.io/chi-docs/introduction.md): chi is a lightweight, idiomatic and composable router for building Go HTTP services.
+- [Quickstart](https://reyxnal.github.io/chi-docs/quickstart.md): Install chi and serve your first HTTP route in a few lines.
+- [Routing](https://reyxnal.github.io/chi-docs/routing.md): Route patterns, URL parameters, groups, and sub-routers in chi.
+- [Middleware](https://reyxnal.github.io/chi-docs/middleware.md): The chi/middleware catalog — logging, recovery, timeouts, compression, and more.
+- [Coverage](https://reyxnal.github.io/chi-docs/coverage.md): What this reference covers — packages, symbol counts, and how the numbers were derived.
+- [Provenance](https://reyxnal.github.io/chi-docs/provenance.md): The exact upstream commit, licence, generator versions, and commands behind this reference.
+
+## Go API
+
+- [github.com/go-chi/chi/v5](https://reyxnal.github.io/chi-docs/api/package-root.md): Package chi is a small, idiomatic and composable router for building HTTP services.
+- [middleware](https://reyxnal.github.io/chi-docs/api/pkg-middleware.md): github.com/go-chi/chi/v5/middleware
+- [Go API](https://reyxnal.github.io/chi-docs/api.md): Go API for github.com/go-chi/chi/v5 across 2 packages.

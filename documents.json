@@ -1,0 +1,871 @@
+{
+  "version": 1,
+  "name": "chi",
+  "documents": [
+    {
+      "id": "introduction.md",
+      "kind": "page",
+      "title": "Introduction",
+      "description": "chi is a lightweight, idiomatic and composable router for building Go HTTP services.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/introduction.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/introduction.md",
+      "file": "introduction.md",
+      "searchText": "# introduction {#introduction} `chi` is a lightweight, idiomatic and composable router for building go http services. it especially good at helping you write large rest api services that stay maintainable as your project grows changes. chi built on the `context` package to handle signaling, cancelation request-scoped values across handler chain. core `github.com/go-chi/chi/v5` small — under 1000 lines of code optional `middleware` subpackage ships production-ready middleware stack. ## design goals {#design-goals} - **project structure** deconstruct system into many parts: route groups, inline middleware, sub-router mounting. **standard handlers** 100% compatible with `net/http`; any or in ecosystem works `net/http` chi. **context control** value chaining, cancellations timeouts through request context. **no external dependencies** plain standard library plus `net/http`. runs production pressly, cloudflare, heroku, 99designs, others. where next {#where-to-go-next} [quickstart](/chi-docs/quickstart.html) install serve first route. [routing](/chi-docs/routing.html) patterns, url parameters, sub-routers. [middleware](/chi-docs/middleware.html) bundled stack how order it. [go api](/chi-docs/api.html) complete reference `chi/middleware`, extracted from pinned source tree.",
+      "documentId": "introduction",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/introduction.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/introduction.md"
+        }
+      ]
+    },
+    {
+      "id": "quickstart.md",
+      "kind": "page",
+      "title": "Quickstart",
+      "description": "Install chi and serve your first HTTP route in a few lines.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/quickstart.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/quickstart.md",
+      "file": "quickstart.md",
+      "searchText": "# quickstart {#quickstart} ## install {#install} ```sh go get -u github.com/go-chi/chi/v5 ``` chi has no external dependencies beyond the standard library. hello, {#hello-chi} ```go package main import ( \"net/http\" \"github.com/go-chi/chi/v5\" \"github.com/go-chi/chi/v5/middleware\" ) func main() { r := chi.newrouter() r.use(middleware.logger) r.get(\"/\", func(w http.responsewriter, *http.request) w.write([]byte(\"welcome\")) }) http.listenandserve(\":3000\", r) } `chi.newrouter()` returns a `chi.router` that itself implements `http.handler`, so it drops straight into `http.listenandserve` or any `http.server`. handlers are ordinary `http.handlerfunc` values — nothing chi-specific leaks your handler signatures. base middleware stack {#a-base-middleware-stack} most services start from same four middlewares: // good r.use(middleware.requestid) r.use(middleware.clientipfromremoteaddr) pick one clientipfrom* based on infra r.use(middleware.recoverer) set timeout value request context (ctx), will signal through ctx.done() timed out and further processing should be stopped. r.use(middleware.timeout(60 * time.second)) `middleware.timeout` bounds how long may run before its is canceled; watch `r.context().done()` stop work promptly. see [middleware](/chi-docs/middleware.html) for full catalog ordering guidance. next steps {#next-steps} - [routing](/chi-docs/routing.html) covers url parameters, regex constraints, route groups, mounting sub-routers. [go api](/chi-docs/api.html) tab documents every exported symbol in `chi` `chi/middleware` with signatures source links.",
+      "documentId": "quickstart",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/quickstart.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/quickstart.md"
+        }
+      ]
+    },
+    {
+      "id": "routing.md",
+      "kind": "page",
+      "title": "Routing",
+      "description": "Route patterns, URL parameters, groups, and sub-routers in chi.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/routing.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/routing.md",
+      "file": "routing.md",
+      "searchText": "# routing {#routing} chi routes are registered per http method with `get`, `post`, `put`, `patch`, `delete`, and friends, or for every at once `handle` `handlefunc`. a `router` is itself an `http.handler`, so routers compose: any router can be mounted inside another. ## url parameters {#url-parameters} braces declare named parameters. handlers read them `chi.urlparam`: ```go r.get(\"/articles/{articleid}\", func(w http.responsewriter, r *http.request) { id := chi.urlparam(r, \"articleid\") // ... }) ``` carry regular-expression constraint, single segment mix literals parameters: r.get(\"/{month}-{day}-{year}\", listarticlesbydate) get /01-16-2017 r.get(\"/{articleslug:[a-z-]+}\", getarticlebyslug) /home-is-toronto trailing `*` wildcard captures the rest of path available as `chi.urlparam(r, \"*\")`. route groups sub-routers {#route-groups-and-sub-routers} `route` creates sub-router under pattern prefix. middleware added `use` group applies only to that group, which how keeps large apis decomposable: r.route(\"/articles\", func(r chi.router) r.with(paginate).get(\"/\", listarticles) /articles r.post(\"/\", createarticle) post r.get(\"/search\", searcharticles) /articles/search r.route(\"/{articleid}\", r.use(articlectx) load article into request context r.get(\"/\", getarticle) r.put(\"/\", updatearticle) r.delete(\"/\", deletearticle) `with` attaches inline without affecting its siblings. `group` own stack but no new `mount` existing `http.handler` — often from another package pattern. request-scoped values {#request-scoped-values} communicates through context. idiomatic loads resource in reads it handler below: func articlectx(next http.handler) http.handler return http.handlerfunc(func(w article, err loadarticle(chi.urlparam(r, \"articleid\")) if != nil http.error(w, http.statustext(404), 404) } ctx context.withvalue(r.context(), articlekey, article) next.servehttp(w, r.withcontext(ctx)) introspection {#introspection} `chi.walk` visits method, pattern, handler, powers listing documentation generation. `r.routes()` exposes tree directly. when matches route, calls set `notfound`; does not, `methodnotallowed` handler. [go api](/chi-docs/api.html) reference lists on `mux` signature.",
+      "documentId": "routing",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/routing.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/routing.md"
+        }
+      ]
+    },
+    {
+      "id": "middleware.md",
+      "kind": "page",
+      "title": "Middleware",
+      "description": "The chi/middleware catalog — logging, recovery, timeouts, compression, and more.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/middleware.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/middleware.md",
+      "file": "middleware.md",
+      "searchText": "# middleware {#middleware} the `github.com/go-chi/chi/v5/middleware` package ships most http services need, all written against plain `net/http` so each piece also works outside chi. register with `r.use(...)`; it runs in registration order on way in. ## observability {#observability} - `requestid` assigns request an id, stored context and read back `getreqid`. `logger` logs a compact text format. `requestlogger` accepts custom `logformatter` when you need structured output, `getlogentry` retrieves active entry inside handler. `profiler` mounts go's `net/http/pprof` handlers under `/debug`. `heartbeat` answers fixed path (for example `/ping`) without touching rest of chain — useful for load-balancer health checks. resilience {#resilience} `recoverer` recovers from panics, stack, returns 500 instead dropping connection. `timeout(d)` cancels after `d`; pair that respect `ctx.done()`. `throttle` `throttlebacklog` bound concurrent requests, shedding load 429 responses queueing unboundedly. `requestsize` caps request-body size single upload cannot exhaust memory. shaping {#request-shaping} `cleanpath`, `redirectslashes`, `stripslashes` normalize url paths before routing. `stripprefix` `pathrewrite` rewrite mounted handlers. `realip` `clientipfrom*` family resolve client address forwarding headers or connection, depending your proxy topology. pick exactly one variant matches infrastructure; `getclientip` `getclientipaddr` result. `allowcontenttype` `allowcontentencoding` reject requests whose `content-type` `content-encoding` is not allow-list; `contentcharset` validates charsets. `basicauth` adds basic authentication realm credential map. response {#response-shaping} `compress` `newcompressor` gzip clients accept them, content-type filtering. `nocache` sets prevent caching. `setheader` `routeheaders` set globally per route pattern. `gethead` makes `head` run matching `get` handler discard body. `deprecation` `sunset` emit rfc 9745 / 8594 warn endpoint going away. composition helpers {#composition-helpers} `maybe` applies only predicate holds. `pageroute` `supressnotfound` shape how sub-routers answer unmatched paths. `wrapresponsewriter` `newwrapresponsewriter` expose status byte counts to logging mechanism itself uses. every function above documented its full signature [go api](/chi-docs/api.html) reference.",
+      "documentId": "middleware",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/middleware.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/middleware.md"
+        }
+      ]
+    },
+    {
+      "id": "coverage.md",
+      "kind": "page",
+      "title": "Coverage",
+      "description": "What this reference covers — packages, symbol counts, and how the numbers were derived.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/coverage.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/coverage.md",
+      "file": "coverage.md",
+      "searchText": "# coverage {#coverage} this reference documents the two public packages of chi module, `github.com/go-chi/chi/v5` and `github.com/go-chi/chi/v5/middleware`, extracted from pinned source tree named on [provenance](/chi-docs/provenance.html) page. ## symbol counts {#symbol-counts} below come a parse committed `godoc.json` snapshot — every exported function, type, method, constant, variable carries: | package functions types methods constants variables --- ---: `chi` 9 36 0 1 `chi/middleware` 48 11 5 that is **129 symbols** in total, each rendered with its signature, doc comment, link back to file it came from. what intentionally out scope {#what-is-intentionally-out-of-scope} - `_examples` directory: example programs are applications, not library api, best read repository itself. sibling modules `go-chi/render`, `go-chi/docgen`, `go-chi/cors`: separate their own release cycles. unexported symbols: api surface only. reading {#reading-the-reference} [go api](/chi-docs/api.html) tab groups symbols by package. list inline, so `router` interface `mux` implementation can be side side. because site built snapshot, reader sees today byte-identical commit produces tomorrow.",
+      "documentId": "coverage",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/coverage.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/coverage.md"
+        }
+      ]
+    },
+    {
+      "id": "provenance.md",
+      "kind": "page",
+      "title": "Provenance",
+      "description": "The exact upstream commit, licence, generator versions, and commands behind this reference.",
+      "tab": "",
+      "url": "https://reyxnal.github.io/chi-docs/provenance.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/provenance.md",
+      "file": "provenance.md",
+      "searchText": "# provenance {#provenance} this site is pinned to one upstream commit. the tree was cloned at that exact revision, so text on these pages cannot change under reader's feet. ## target {#upstream-target} | field value --- repository `github.com/go-chi/chi` commit `c64ed7d6635f33a8b2feaff7dcfa55677023ac7d` date 2026-11-07t16:51:20+01:00 subject middleware: add tests for requestsize (#1252) licence mit module path `github.com/go-chi/chi/v5` packages documented `./...` (chi, chi/middleware) generator {#generator} tool sourcey 3.9.5 (mit, published npm as `sourcey`) adapter `godoc` (snapshot mode) node.js v24.22.1 go toolchain go1.25.4 (used only produce snapshot) snapshot sha-256 `387a85fb146b2901976882343b9d001e11bd8d9db83bd0eb356ddfa74e0a619e` commands {#exact-commands} ```sh git clone https://github.com/go-chi/chi.git chi -c checkout c64ed7d6635f33a8b2feaff7dcfa55677023ac7d install sourcey@3.9.5 take godoc from tree: -m . -p \"./...\" -o godoc.json sourcey: wrote github.com/go-chi/chi/v5 packages: 2 build committed (no needed): sourcey.config.ts dist ``` why mode {#why-snapshot-mode} `godoc.json` next `sourcey.config.ts` and runs with `mode: \"snapshot\"`. therefore a pure function of snapshot, any third party can rebuild re-verify it without installing go.",
+      "documentId": "provenance",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/provenance.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/provenance.md"
+        }
+      ]
+    },
+    {
+      "id": "api/package-root.md",
+      "kind": "page",
+      "title": "github.com/go-chi/chi/v5",
+      "description": "Package chi is a small, idiomatic and composable router for building HTTP services.",
+      "tab": "api",
+      "url": "https://reyxnal.github.io/chi-docs/api/package-root.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/api/package-root.md",
+      "file": "api/package-root.md",
+      "searchText": "package chi is a small, idiomatic and composable router for building http services. supports the four most recent major versions of go. ### example main import ( \"net/http\" \"github.com/go-chi/chi/v5\" \"github.com/go-chi/chi/v5/middleware\" ) func main() { r := chi.newrouter() r.use(middleware.logger) r.use(middleware.recoverer) r.get(\"/\", func(w http.responsewriter, *http.request) w.write([]byte(\"root.\")) }) http.listenandserve(\":3333\", r) } see [github.com/go-chi/chi/v5/\\_examples](https://pkg.go.dev/github.com/go-chi/chi/v5/_examples) more in-depth examples. url patterns allow easy matching path components in requests. can then be accessed using [chi.urlparam](#func-urlparam)(). all must begin with slash. simple named placeholder {name} matches any sequence characters up to next / or end url. trailing slashes on paths handled explicitly. name followed by colon allows regular expression match, {number:\\\\\\\\d+}. syntax go's normal [regexp](https://pkg.go.dev/regexp) re2 (see [regexp/syntax](https://pkg.go.dev/regexp/syntax)), except that will never matched. an anonymous regexp pattern allowed, empty string before placeholder, such as {:\\\\\\\\d+}. special asterisk (\\*) rest requested are ignored. this only which match characters. examples: \"/user/{name}\" \"/user/jsmith\" but not \"/user/jsmith/info\" \"/user/jsmith/\" \"/user/{name}/info\" \"/page/*\" \"/page/intro/latest\" \"/page/{other}/latest\" also \"/date/{yyyy:\\\\d\\\\d\\\\d\\\\d}/{mm:\\\\d\\\\d}/{dd:\\\\d\\\\d}\" \"/date/2017/04/01\" ## routectxkey ```go var // context.context key store request context. = &contextkey{\"routecontext\"} ``` chain chain(middlewares ...func(http.handler) http.handler) middlewares returns type from slice middleware handlers. newmux newmux() *mux newly initialized mux object implements interface. newroutecontext newroutecontext() *context new routing context object. newrouter newrouter() registermethod registermethod(method string) adds support custom method handlers, available via router#method router#methodfunc routecontext routecontext(ctx context.context) chi's http.request urlparam urlparam(r *http.request, parameter urlparamfromctx urlparamfromctx(ctx context.context, walk walk(r routes, walkfn walkfunc) error walks tree routes chainhandler struct endpoint http.handler contains filtered unexported fields handler composition execution. - `endpoint: http.handler`: `middlewares: middlewares`: servehttp (c *chainhandler) servehttp(w path/method override used during route search. mux#routehttp method. routepath routemethod urlparams stack routeparams captured lifecycle across sub-routers. throughout request, connected routers. it record routepatterns []string default set root node track patterns, parameters optional path. note: reference (slices, maps, pointers) deep-copied clone. `routes: routes`: `routepath: string`: `routemethod: `urlparams: routeparams`: `routepatterns: []string`: clone (x *context) clone() so may outside request/response lifecycle, e.g. goroutine outlives handler. called returns; after that, original reset put back into pool reuse another racing copy. reset() its initial state. routepattern routepattern() builds particular at point routing. means, value change execution router. why it's advised use calling example, instrument(next return http.handlerfunc(func(w next.servehttp(w, chi.routecontext(r.context()).routepattern() measure(w, r, routepattern) urlparam(key corresponding []func(http.handler) standard handlers methods compose chains http.handler's. (mws middlewares) handler(h middlewares, `h http.handler` final handlerfunc handlerfunc(h http.handlerfunc) multiplexer parses path, records params, executes interface friendly library. designed fast, minimal offer powerful api modular services large particularly useful writing break many smaller parts composed connect (mx *mux) connect(pattern string, handlerfn `pattern` execute `handlerfn` http.handlerfunc. delete delete(pattern find find(rctx *context, method, searches method/path. \\*context state updated execution, manage carefully make newroutecontext(). get get(pattern group group(fn func(r router)) creates inline-mux copy stack. along same additional middlewares. \\_examples/. handle handle(pattern `handler` http.handler. handlefunc handlefunc(pattern head head(pattern match(rctx bool similar without executing thereafter. method(method, `method` methodfunc methodfunc(method, methodnotallowed methodnotallowed(handlerfn sets http.handlerfunc where unresolved. 405 body. methodnotallowedhandler methodnotallowedhandler(methodsallowed ...methodtyp) responder whenever cannot resolved route. middlewares() functions. mount mount(pattern attaches subrouter very split independent routers them single service mount. note mount() simply wildcard continue `handler`, cases chi.router. result, if you define two exact panic. notfound notfound(handlerfn could found. 404 `http.notfound`. notfoundhandler notfoundhandler() options options(pattern patch patch(pattern post post(pattern put(pattern query query(pattern route(pattern fn mounts subrouter. effectively, short-hand call routes() []route information tree, traversing makes interoperable uses sync.pool contexts each request. trace trace(pattern use(middlewares appends searching specific handler, provides opportunity respond early, course request-scoped values with(middlewares inline subroutes map[string]http.handler describes details map `subroutes: `handlers: map[string]http.handler`: `pattern: keys, structure efficiently. `keys: `values: add (s *routeparams) add(key, append param one onto inline-router current fresh inline-router. sub-router string. ./pattern/* h methods. http-method defines notfound(h allowed. methodnotallowed(h consisting core mux, net/http. `http.handler: `use: func(middlewares http.handler)`: `with: router`: `group: func(fn `route: func(pattern `mount: ./pattern/\\* `handle: `handlefunc: http.handlerfunc)`: `method: func(method, `methodfunc: `connect: `delete: `get: `head: `options: `patch: `post: `put: `query: `trace: `notfound: func(h `methodnotallowed: easily traversable structure. list method/path traversal, `docgen` subpackage generation documentation func() []route`: `match: func(rctx bool`: `find: walkfunc func(method http.handler, function visited walk.",
+      "symbols": [
+        {
+          "name": "var RouteCtxKey",
+          "kind": "go variable",
+          "anchor": "var-RouteCtxKey"
+        },
+        {
+          "name": "func Chain(middlewares ...func(http.Handler) http.Handler) Middlewares",
+          "kind": "go function",
+          "anchor": "func-Chain"
+        },
+        {
+          "name": "func NewMux() *Mux",
+          "kind": "go function",
+          "anchor": "func-NewMux"
+        },
+        {
+          "name": "func NewRouteContext() *Context",
+          "kind": "go function",
+          "anchor": "func-NewRouteContext"
+        },
+        {
+          "name": "func NewRouter() *Mux",
+          "kind": "go function",
+          "anchor": "func-NewRouter"
+        },
+        {
+          "name": "func RegisterMethod(method string)",
+          "kind": "go function",
+          "anchor": "func-RegisterMethod"
+        },
+        {
+          "name": "func RouteContext(ctx context.Context) *Context",
+          "kind": "go function",
+          "anchor": "func-RouteContext"
+        },
+        {
+          "name": "func URLParam(r *http.Request, key string) string",
+          "kind": "go function",
+          "anchor": "func-URLParam"
+        },
+        {
+          "name": "func URLParamFromCtx(ctx context.Context, key string) string",
+          "kind": "go function",
+          "anchor": "func-URLParamFromCtx"
+        },
+        {
+          "name": "func Walk(r Routes, walkFn WalkFunc) error",
+          "kind": "go function",
+          "anchor": "func-Walk"
+        },
+        {
+          "name": "type ChainHandler",
+          "kind": "go type",
+          "anchor": "type-ChainHandler"
+        },
+        {
+          "name": "ChainHandler.ServeHTTP",
+          "kind": "go method",
+          "anchor": "method-ChainHandler-ServeHTTP"
+        },
+        {
+          "name": "type Context",
+          "kind": "go type",
+          "anchor": "type-Context"
+        },
+        {
+          "name": "Context.Clone",
+          "kind": "go method",
+          "anchor": "method-Context-Clone"
+        },
+        {
+          "name": "Context.Reset",
+          "kind": "go method",
+          "anchor": "method-Context-Reset"
+        },
+        {
+          "name": "Context.RoutePattern",
+          "kind": "go method",
+          "anchor": "method-Context-RoutePattern"
+        },
+        {
+          "name": "Context.URLParam",
+          "kind": "go method",
+          "anchor": "method-Context-URLParam"
+        },
+        {
+          "name": "type Middlewares",
+          "kind": "go type",
+          "anchor": "type-Middlewares"
+        },
+        {
+          "name": "Middlewares.Handler",
+          "kind": "go method",
+          "anchor": "method-Middlewares-Handler"
+        },
+        {
+          "name": "Middlewares.HandlerFunc",
+          "kind": "go method",
+          "anchor": "method-Middlewares-HandlerFunc"
+        },
+        {
+          "name": "type Mux",
+          "kind": "go type",
+          "anchor": "type-Mux"
+        },
+        {
+          "name": "Mux.Connect",
+          "kind": "go method",
+          "anchor": "method-Mux-Connect"
+        },
+        {
+          "name": "Mux.Delete",
+          "kind": "go method",
+          "anchor": "method-Mux-Delete"
+        },
+        {
+          "name": "Mux.Find",
+          "kind": "go method",
+          "anchor": "method-Mux-Find"
+        },
+        {
+          "name": "Mux.Get",
+          "kind": "go method",
+          "anchor": "method-Mux-Get"
+        },
+        {
+          "name": "Mux.Group",
+          "kind": "go method",
+          "anchor": "method-Mux-Group"
+        },
+        {
+          "name": "Mux.Handle",
+          "kind": "go method",
+          "anchor": "method-Mux-Handle"
+        },
+        {
+          "name": "Mux.HandleFunc",
+          "kind": "go method",
+          "anchor": "method-Mux-HandleFunc"
+        },
+        {
+          "name": "Mux.Head",
+          "kind": "go method",
+          "anchor": "method-Mux-Head"
+        },
+        {
+          "name": "Mux.Match",
+          "kind": "go method",
+          "anchor": "method-Mux-Match"
+        },
+        {
+          "name": "Mux.Method",
+          "kind": "go method",
+          "anchor": "method-Mux-Method"
+        },
+        {
+          "name": "Mux.MethodFunc",
+          "kind": "go method",
+          "anchor": "method-Mux-MethodFunc"
+        },
+        {
+          "name": "Mux.MethodNotAllowed",
+          "kind": "go method",
+          "anchor": "method-Mux-MethodNotAllowed"
+        },
+        {
+          "name": "Mux.MethodNotAllowedHandler",
+          "kind": "go method",
+          "anchor": "method-Mux-MethodNotAllowedHandler"
+        },
+        {
+          "name": "Mux.Middlewares",
+          "kind": "go method",
+          "anchor": "method-Mux-Middlewares"
+        },
+        {
+          "name": "Mux.Mount",
+          "kind": "go method",
+          "anchor": "method-Mux-Mount"
+        },
+        {
+          "name": "Mux.NotFound",
+          "kind": "go method",
+          "anchor": "method-Mux-NotFound"
+        },
+        {
+          "name": "Mux.NotFoundHandler",
+          "kind": "go method",
+          "anchor": "method-Mux-NotFoundHandler"
+        },
+        {
+          "name": "Mux.Options",
+          "kind": "go method",
+          "anchor": "method-Mux-Options"
+        },
+        {
+          "name": "Mux.Patch",
+          "kind": "go method",
+          "anchor": "method-Mux-Patch"
+        },
+        {
+          "name": "Mux.Post",
+          "kind": "go method",
+          "anchor": "method-Mux-Post"
+        },
+        {
+          "name": "Mux.Put",
+          "kind": "go method",
+          "anchor": "method-Mux-Put"
+        },
+        {
+          "name": "Mux.Query",
+          "kind": "go method",
+          "anchor": "method-Mux-Query"
+        },
+        {
+          "name": "Mux.Route",
+          "kind": "go method",
+          "anchor": "method-Mux-Route"
+        },
+        {
+          "name": "Mux.Routes",
+          "kind": "go method",
+          "anchor": "method-Mux-Routes"
+        },
+        {
+          "name": "Mux.ServeHTTP",
+          "kind": "go method",
+          "anchor": "method-Mux-ServeHTTP"
+        },
+        {
+          "name": "Mux.Trace",
+          "kind": "go method",
+          "anchor": "method-Mux-Trace"
+        },
+        {
+          "name": "Mux.Use",
+          "kind": "go method",
+          "anchor": "method-Mux-Use"
+        },
+        {
+          "name": "Mux.With",
+          "kind": "go method",
+          "anchor": "method-Mux-With"
+        },
+        {
+          "name": "type Route",
+          "kind": "go type",
+          "anchor": "type-Route"
+        },
+        {
+          "name": "type RouteParams",
+          "kind": "go type",
+          "anchor": "type-RouteParams"
+        },
+        {
+          "name": "RouteParams.Add",
+          "kind": "go method",
+          "anchor": "method-RouteParams-Add"
+        },
+        {
+          "name": "type Router",
+          "kind": "go type",
+          "anchor": "type-Router"
+        },
+        {
+          "name": "type Routes",
+          "kind": "go type",
+          "anchor": "type-Routes"
+        },
+        {
+          "name": "type WalkFunc",
+          "kind": "go type",
+          "anchor": "type-WalkFunc"
+        }
+      ],
+      "documentId": "package-root",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/api/package-root.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/api/package-root.md"
+        }
+      ]
+    },
+    {
+      "id": "api/pkg-middleware.md",
+      "kind": "page",
+      "title": "middleware",
+      "description": "github.com/go-chi/chi/v5/middleware",
+      "tab": "api",
+      "url": "https://reyxnal.github.io/chi-docs/api/pkg-middleware.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/api/pkg-middleware.md",
+      "file": "api/pkg-middleware.md",
+      "searchText": "## requestidkey ```go const ctxkeyrequestid = 0 ``` is the key that holds unique request id in a context. logentryctxkey var ( // context.context to store log entry. &contextkey{\"logentry\"} defaultlogger called by logger middleware handler each request. its made package-level variable so it can be reconfigured for custom logging configurations. func(next http.handler) http.handler ) istty bool requestidheader \"x-request-id\" name of http header which contains id. exported changed developers urlformatctxkey url format data &contextkey{\"urlformat\"} allowcontentencoding func allowcontentencoding(contentencoding ...string) enforces whitelist content-encoding otherwise responds with 415 unsupported media type status. allowcontenttype allowcontenttype(contenttypes func(http.handler) content-types basicauth basicauth(realm string, creds map[string]string) implements simple adding basic auth route. cleanpath cleanpath(next will clean out double slash mistakes from user's path. example, if user requests /users//1 or //users////1 both treated as: /users/1 clientipfromheader clientipfromheader(trustedheader trustedipprefixes stores client ip single-ip set your reverse proxy. read [getclientip](#func-getclientip). only safe headers proxy unconditionally overwrites on every request, e.g.: - x-real-ip — nginx ngx\\_http\\_realip\\_module x-client-ip apache mod\\_remoteip cf-connecting-ip cloudflare true-client-ip, x-azure-clientip, and fastly-client-ip look similar but pass through default those products; don't use them unless edge strips inbound value. reaches us multiple values (misconfigured appends, downstream not stripping client-supplied value), last value wins that's one hop closest us, therefore most trusted. fail-closed doesn't parse: no rather than falling back earlier (less-trusted) values. v4-mapped ipv6 (::ffff:a.b.c.d) folds plain v4 zones are stripped before storage. overwriting protects this server directly anything. proxy's cidr prefixes as close gap: then when r.remoteaddr falls within them; itself ip. mirrors (set\\_real\\_ip\\_from), (remoteiptrustedproxy), caddy (trusted\\_proxies), cloudflare's advice accept origin traffic ranges. without trustedipprefixes, guarantee at network layer (security group / firewall) reach server. r.use(middleware.clientipfromheader(\"cf-connecting-ip\", \"173.245.48.0/20\", ipv4, see https://www.cloudflare.com/ips/ \"2400:cb00::/32\", )) panics startup any prefix invalid. clientipfromremoteaddr clientipfromremoteaddr(h tcp remoteaddr incoming address whoever opened connection connected public internet front it. behind proxy, ip, client's [clientipfromheader](#func-clientipfromheader) [clientipfromxff](#func-clientipfromxff) instead. ipv4 clients dual-stack listener surface ::ffff:a.b.c.d; they fold storage logical maps key. preserved (link-local connections may legitimately have one). clientipfromxff clientipfromxff(trustedipprefixes x-forwarded-for header, walking chain right-to-left skipping given trusted prefixes. first client. an unparseable entry mid-chain aborts walk leaves (fail-closed) we can't safely trust anything left garbage. you sit more proxies whose ranges enumerate cidrs. cdns publish their ips: cloudflare: aws: https://ip-ranges.amazonaws.com/ip-ranges.json fastly: https://api.fastly.com/public-ip-list google cloud: https://www.gstatic.com/ipranges/cloud.json example (cloudfront): r.use(middleware.clientipfromxff( \"13.32.0.0/15\", cloudfront \"52.46.0.0/18\", \"2600:9000::/28\", peer rightmost hop: prefix, ignored. reaching cannot spoof parse, (fail-closed). least required. single (e.g., localhost), address: r.use(middleware.clientipfromxff(\"127.0.0.1/32\", \"::1/128\")) check storage; attacker could either notation alias past check. know number ips, [clientipfromxfftrustedproxies](#func-clientipfromxfftrustedproxies) clientipfromxfftrustedproxies clientipfromxfftrustedproxies(numtrustedproxies int) x-forwarded-for, exact between internet. prefer explicit cidrs whenever off-by-one robust architecture changes. (cloudflare, aws, fastly, cloud). counting variant ips dynamic unpublishable. numtrustedproxies total hops count path: (one lb heroku fly.io render) ....... 1 two (cloudflare → alb, alb) .............. 2 three (cdn api gateway lb) ......................... 3 verify going live: send known confirm [getclientip](#func-getclientip) returns too low fix immediately. \"\", high leak, either. reads x-forwarded-for; does inspect r.remoteaddr. xff has fewer entries, like [clientipfromxff](#func-clientipfromxff), \\< 1. compress compress(level int, types compresses response body content based accept-encoding header. uses compression level. note: make sure content-type body. ex, should w.header().set(\"content-type\", http.detectcontenttype(yourbody)) manually. passing level 5 sensible contentcharset contentcharset(charsets generates writes none charsets match. empty charset allow specified charset. (contentlength == 0) always allowed. quoted values, such charset=\"utf-8\", accepted. deprecation deprecation(deprecatedat time.time, links marks route deprecated, per rfc 9745. [https://www.rfc-editor.org/rfc/rfc9745.html](https://www.rfc-editor.org/rfc/rfc9745.html) day decide retire keeps working, told migrate. removal date, add [sunset](#func-sunset). order matter. deprecatedat was, be, deprecated. date fine. zero time, usually unset real skip set. link added as-is must full 8288 value, e.g. `<[https://example.com/migrate](https://example.com/migrate)>; rel=\"deprecation\"`. getclientip getclientip(ctx context.context) string clientipfrom\\* middlewares. \"\" valid was convenient logging, rate-limit keys, etc. getclientipaddr getclientipaddr(ctx netip.addr [netip.addr](https://pkg.go.dev/net/netip#addr), returned addr set; [netip.addr.isvalid](https://pkg.go.dev/net/netip#addr.isvalid) useful need typed work containment, is4/is6, re-parsing string. gethead gethead(next automatically undefined head get handlers. getlogentry getlogentry(r *http.request) logentry in-context getreqid getreqid(ctx context present. found. heartbeat heartbeat(endpoint string) endpoint setting up path `/ping` load balancers uptime testing external services hitting routes. it's also place above acl middlewares well. logger(next logs start end along some about what requested, status how long took return. standard output tty, print color, black white. prints provided. alternatively, [https://github.com/goware/httplog](https://github.com/goware/httplog) in-depth structured support. important go other change response, middleware.recoverer. example: r := chi.newrouter() r.use(middleware.logger) <--<< come recoverer r.use(middleware.recoverer) r.get(\"/\", handler) maybe maybe(mw http.handler, maybefn func(r bool) flow stack execution depending return maybefn(request). you'd satisfy logic. new new(h create http.handler. newcompressor newcompressor(level *compressor creates compressor handle encoding responses. ones defined flate package. allowed compressed. catch-all wildcards (\"\\*/\\*\", \"/\\*\") rejected: compressing wastes cpu already-compressed zip, jpeg png. instead, \"text/html\" \"application/\\*\". newpattern newpattern(value pattern newwrapresponsewriter newwrapresponsewriter(w http.responsewriter, protomajor wrapresponsewriter wraps returning allows hook into various parts process. nextrequestid nextrequestid() uint64 next sequence. nocache nocache(h piece sets prevent router (or subrouter) being cached upstream and/or [http://wiki.nginx.org/httpproxymodule](http://wiki.nginx.org/httpproxymodule) sets: expires: thu, 01 jan 1970 00:00:00 utc cache-control: no-cache, private, max-age=0 x-accel-expires: pragma: no-cache (for http/1.0 proxies/clients) pageroute pageroute(path static pathrewrite pathrewrite(old, rewrite printprettystack printprettystack(rvr any) profiler profiler() subrouter used mounting net/http/pprof. ie. myservice() { ..middlewares r.mount(\"/debug\", middleware.profiler()) ..routes } realip realip(h http.request's results parsing (in order). deprecated: vulnerable spoofing mutates leftmost true-client-ip whether infrastructure actually them. ghsa-3fxj-6jh8-hvhx, ghsa-rjr7-jggh-pgcp, ghsa-9g5q-2w5x-hmxf. [clientipfromheader](#func-clientipfromheader), [clientipfromremoteaddr](#func-clientipfromremoteaddr) these never mutate recoverer(next recovers panics, panic (and backtrace), 500 (internal error) possible. [https://github.com/go-chi/httplog](https://github.com/go-chi/httplog) pkgs. redirectslashes redirectslashes(next match paths trailing redirect same path, less slash. \\*incompatible\\* http.fileserver, [https://github.com/go-chi/chi/issues/343](https://github.com/go-chi/chi/issues/343) requestid requestid(next injects form \"host.example.com/random-0001\", where \"random\" base62 random uniquely identifies process, atomically incremented counter. requestlogger requestlogger(f logformatter) using logformatter. requestsize requestsize(bytes int64) limit sizes bytes. maxbytesreader do so. routeheaders routeheaders() headerrouter neat little header-based direct lets say setup routers host something so: rsubdomain r.use(middleware.routeheaders(). route(\"host\", \"example.com\", middleware.new(r)). \"*.example.com\", middleware.new(rsubdomain)). h) rsubdomain.get(\"/\", h2) another imagine want cors handlers, servers authorized requests, third-party authorization disabled. route(\"origin\", \"https://app.skyweaver.net\", cors.handler(cors.options{ allowedorigins: []string{\"https://api.skyweaver.net\"}, allowedmethods: []string{\"get\", \"post\", \"put\", \"delete\", \"options\"}, allowedheaders: []string{\"accept\", \"authorization\", \"content-type\"}, allowcredentials: true, <----------<<< credentials })). \"*\", []string{\"*\"}, false, setheader setheader(key, convenience key/value stripprefix stripprefix(prefix strip provided handing over handler. stripslashes stripslashes(next slash, continue routing mux, matches, serve sunset sunset(sunsetat announces stop 8594. [https://www.rfc-editor.org/rfc/rfc8594.html](https://www.rfc-editor.org/rfc/rfc8594.html) once keep [deprecation](#func-deprecation) alone valid, \"stop this\" signal. sunsetat future date. after it, remove 410 gone. rel=\"sunset\"`. supressnotfound supressnotfound(router *chi.mux) quickly respond 404 found handy put top avoid unnecessary processing routes anyway. super annoying bunch 404's bots. throttle throttle(limit limits currently processed time across all users. rate-limiter user, instead just puts ceiling current in-flight point mounted. throttlebacklog throttlebacklog(limit, backloglimit backlogtimeout time.duration) provides backlog holding finite pending requests. throttlewithopts throttlewithopts(opts throttleopts) passed throttleopts. timeout timeout(timeout cancels ctx 504 error required select ctx.done() channel signal reached deadline return, route/handler like: r.get(\"/long\", func(w r.context() processtime time.duration(rand.intn(4)+1) * time.second case <-ctx.done(): <-time.after(processtime): simulates hard work. w.write([]byte(\"done\")) }) urlformat urlformat(next parses extension under `middleware.urlformatctxkey`. trim suffix routing. include parameter middleware. sample usage `/articles/1`, `/articles/1.json` `/articles/1.xml`: routes() r.use(middleware.urlformat) r.get(\"/articles/{id}\", listarticles) listarticles(w urlformat, _ r.context().value(middleware.urlformatctxkey).(string) switch \"json\": render.json(w, r, articles) \"xml:\" render.xml(w, default: withlogentry withlogentry(r *http.request, logentry) *http.request withvalue withvalue(key, val chain. struct filtered unexported fields represents (c *compressor) handler(next compressor. setencoder setencoder(encoding fn encoderfunc) implementation algorithm. standardised identifier. see: [https://developer.mozilla.org/en-us/docs/web/http/headers/accept-encoding](https://developer.mozilla.org/en-us/docs/web/http/headers/accept-encoding) brotli algorithm: import \"github.com/google/brotli/go/cbrotli\" middleware.newcompressor(5, \"text/html\") compressor.setencoder(\"br\", io.writer, io.writer cbrotli.newwriter(w, cbrotli.writeroptions{quality: level}) cgo-free module used: \"github.com/andybalholm/brotli\" brotli.newwriterv2(w, level) defaultlogformatter loggerinterface nocolor `logger: loggerinterface`: `nocolor: bool`: newlogentry (l *defaultlogformatter) newlogentry(r encoderfunc function streaming algorithm failure, nil. headerroute matchone matchany []pattern `middleware: http.handler`: `matchone: pattern`: `matchany: []pattern`: ismatch (r headerroute) ismatch(value map[string][]headerroute (hr headerrouter) route(header, middlewarehandler routeany routeany(header []string, routedefault routedefault(handler interface write(status, bytes http.header, elapsed time.duration, extra panic(v any, []byte) records final completes. defaultlogentry implementation. `write: func(status, any)`: `panic: func(v []byte)`: logformatter initiates beginning `newlogentry: logentry`: print(v ...any) accepts printing stdlib compatible logger. `print: ...any)`: (p pattern) match(v throttleopts retryafterfn, set, enables retry-after rejected result rounded whole seconds clamped 0, because carries non-negative integer (rfc 9110 section 10.2.3). retryafterfn func(ctxdone time.duration int statuscode throttling options. `retryafterfn: time.duration`: `limit: int`: `backloglimit: `backlogtimeout: `statuscode: http.responsewriter yet been sent. status() byteswritten sent byteswritten() tee causes written addition proxying through. tee'd once: second overwrite first. io.writer. illegal writer modified concurrently writes. tee(io.writer) unwrap original proxied target. unwrap() discard responsewriter discarded, writing flush calls responsewriter. caller responsible calling writeheader write done. discard() around `http.responsewriter: http.responsewriter`: `status: func() `byteswritten: `tee: func(io.writer)`: `unwrap: `discard: func()`:",
+      "symbols": [
+        {
+          "name": "const RequestIDKey",
+          "kind": "go constant",
+          "anchor": "const-RequestIDKey"
+        },
+        {
+          "name": "var LogEntryCtxKey",
+          "kind": "go variable",
+          "anchor": "var-LogEntryCtxKey"
+        },
+        {
+          "name": "var DefaultLogger",
+          "kind": "go variable",
+          "anchor": "var-DefaultLogger"
+        },
+        {
+          "name": "var IsTTY",
+          "kind": "go variable",
+          "anchor": "var-IsTTY"
+        },
+        {
+          "name": "var RequestIDHeader",
+          "kind": "go variable",
+          "anchor": "var-RequestIDHeader"
+        },
+        {
+          "name": "var URLFormatCtxKey",
+          "kind": "go variable",
+          "anchor": "var-URLFormatCtxKey"
+        },
+        {
+          "name": "func AllowContentEncoding(contentEncoding ...string) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-AllowContentEncoding"
+        },
+        {
+          "name": "func AllowContentType(contentTypes ...string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-AllowContentType"
+        },
+        {
+          "name": "func BasicAuth(realm string, creds map[string]string) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-BasicAuth"
+        },
+        {
+          "name": "func CleanPath(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-CleanPath"
+        },
+        {
+          "name": "func ClientIPFromHeader(trustedHeader string, trustedIPPrefixes ...string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ClientIPFromHeader"
+        },
+        {
+          "name": "func ClientIPFromRemoteAddr(h http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ClientIPFromRemoteAddr"
+        },
+        {
+          "name": "func ClientIPFromXFF(trustedIPPrefixes ...string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ClientIPFromXFF"
+        },
+        {
+          "name": "func ClientIPFromXFFTrustedProxies(numTrustedProxies int) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ClientIPFromXFFTrustedProxies"
+        },
+        {
+          "name": "func Compress(level int, types ...string) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Compress"
+        },
+        {
+          "name": "func ContentCharset(charsets ...string) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ContentCharset"
+        },
+        {
+          "name": "func Deprecation(deprecatedAt time.Time, links ...string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Deprecation"
+        },
+        {
+          "name": "func GetClientIP(ctx context.Context) string",
+          "kind": "go function",
+          "anchor": "func-GetClientIP"
+        },
+        {
+          "name": "func GetClientIPAddr(ctx context.Context) netip.Addr",
+          "kind": "go function",
+          "anchor": "func-GetClientIPAddr"
+        },
+        {
+          "name": "func GetHead(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-GetHead"
+        },
+        {
+          "name": "func GetLogEntry(r *http.Request) LogEntry",
+          "kind": "go function",
+          "anchor": "func-GetLogEntry"
+        },
+        {
+          "name": "func GetReqID(ctx context.Context) string",
+          "kind": "go function",
+          "anchor": "func-GetReqID"
+        },
+        {
+          "name": "func Heartbeat(endpoint string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Heartbeat"
+        },
+        {
+          "name": "func Logger(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Logger"
+        },
+        {
+          "name": "func Maybe(mw func(http.Handler) http.Handler, maybeFn func(r *http.Request) bool) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Maybe"
+        },
+        {
+          "name": "func New(h http.Handler) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-New"
+        },
+        {
+          "name": "func NewCompressor(level int, types ...string) *Compressor",
+          "kind": "go function",
+          "anchor": "func-NewCompressor"
+        },
+        {
+          "name": "func NewPattern(value string) Pattern",
+          "kind": "go function",
+          "anchor": "func-NewPattern"
+        },
+        {
+          "name": "func NewWrapResponseWriter(w http.ResponseWriter, protoMajor int) WrapResponseWriter",
+          "kind": "go function",
+          "anchor": "func-NewWrapResponseWriter"
+        },
+        {
+          "name": "func NextRequestID() uint64",
+          "kind": "go function",
+          "anchor": "func-NextRequestID"
+        },
+        {
+          "name": "func NoCache(h http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-NoCache"
+        },
+        {
+          "name": "func PageRoute(path string, handler http.Handler) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-PageRoute"
+        },
+        {
+          "name": "func PathRewrite(old, new string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-PathRewrite"
+        },
+        {
+          "name": "func PrintPrettyStack(rvr any)",
+          "kind": "go function",
+          "anchor": "func-PrintPrettyStack"
+        },
+        {
+          "name": "func Profiler() http.Handler",
+          "kind": "go function",
+          "anchor": "func-Profiler"
+        },
+        {
+          "name": "func RealIP(h http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-RealIP"
+        },
+        {
+          "name": "func Recoverer(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Recoverer"
+        },
+        {
+          "name": "func RedirectSlashes(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-RedirectSlashes"
+        },
+        {
+          "name": "func RequestID(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-RequestID"
+        },
+        {
+          "name": "func RequestLogger(f LogFormatter) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-RequestLogger"
+        },
+        {
+          "name": "func RequestSize(bytes int64) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-RequestSize"
+        },
+        {
+          "name": "func RouteHeaders() HeaderRouter",
+          "kind": "go function",
+          "anchor": "func-RouteHeaders"
+        },
+        {
+          "name": "func SetHeader(key, value string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-SetHeader"
+        },
+        {
+          "name": "func StripPrefix(prefix string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-StripPrefix"
+        },
+        {
+          "name": "func StripSlashes(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-StripSlashes"
+        },
+        {
+          "name": "func Sunset(sunsetAt time.Time, links ...string) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Sunset"
+        },
+        {
+          "name": "func SupressNotFound(router *chi.Mux) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-SupressNotFound"
+        },
+        {
+          "name": "func Throttle(limit int) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Throttle"
+        },
+        {
+          "name": "func ThrottleBacklog(limit, backlogLimit int, backlogTimeout time.Duration) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ThrottleBacklog"
+        },
+        {
+          "name": "func ThrottleWithOpts(opts ThrottleOpts) func(http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-ThrottleWithOpts"
+        },
+        {
+          "name": "func Timeout(timeout time.Duration) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-Timeout"
+        },
+        {
+          "name": "func URLFormat(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-URLFormat"
+        },
+        {
+          "name": "func WithLogEntry(r *http.Request, entry LogEntry) *http.Request",
+          "kind": "go function",
+          "anchor": "func-WithLogEntry"
+        },
+        {
+          "name": "func WithValue(key, val any) func(next http.Handler) http.Handler",
+          "kind": "go function",
+          "anchor": "func-WithValue"
+        },
+        {
+          "name": "type Compressor",
+          "kind": "go type",
+          "anchor": "type-Compressor"
+        },
+        {
+          "name": "Compressor.Handler",
+          "kind": "go method",
+          "anchor": "method-Compressor-Handler"
+        },
+        {
+          "name": "Compressor.SetEncoder",
+          "kind": "go method",
+          "anchor": "method-Compressor-SetEncoder"
+        },
+        {
+          "name": "type DefaultLogFormatter",
+          "kind": "go type",
+          "anchor": "type-DefaultLogFormatter"
+        },
+        {
+          "name": "DefaultLogFormatter.NewLogEntry",
+          "kind": "go method",
+          "anchor": "method-DefaultLogFormatter-NewLogEntry"
+        },
+        {
+          "name": "type EncoderFunc",
+          "kind": "go type",
+          "anchor": "type-EncoderFunc"
+        },
+        {
+          "name": "type HeaderRoute",
+          "kind": "go type",
+          "anchor": "type-HeaderRoute"
+        },
+        {
+          "name": "HeaderRoute.IsMatch",
+          "kind": "go method",
+          "anchor": "method-HeaderRoute-IsMatch"
+        },
+        {
+          "name": "type HeaderRouter",
+          "kind": "go type",
+          "anchor": "type-HeaderRouter"
+        },
+        {
+          "name": "HeaderRouter.Handler",
+          "kind": "go method",
+          "anchor": "method-HeaderRouter-Handler"
+        },
+        {
+          "name": "HeaderRouter.Route",
+          "kind": "go method",
+          "anchor": "method-HeaderRouter-Route"
+        },
+        {
+          "name": "HeaderRouter.RouteAny",
+          "kind": "go method",
+          "anchor": "method-HeaderRouter-RouteAny"
+        },
+        {
+          "name": "HeaderRouter.RouteDefault",
+          "kind": "go method",
+          "anchor": "method-HeaderRouter-RouteDefault"
+        },
+        {
+          "name": "type LogEntry",
+          "kind": "go type",
+          "anchor": "type-LogEntry"
+        },
+        {
+          "name": "type LogFormatter",
+          "kind": "go type",
+          "anchor": "type-LogFormatter"
+        },
+        {
+          "name": "type LoggerInterface",
+          "kind": "go type",
+          "anchor": "type-LoggerInterface"
+        },
+        {
+          "name": "type Pattern",
+          "kind": "go type",
+          "anchor": "type-Pattern"
+        },
+        {
+          "name": "Pattern.Match",
+          "kind": "go method",
+          "anchor": "method-Pattern-Match"
+        },
+        {
+          "name": "type ThrottleOpts",
+          "kind": "go type",
+          "anchor": "type-ThrottleOpts"
+        },
+        {
+          "name": "type WrapResponseWriter",
+          "kind": "go type",
+          "anchor": "type-WrapResponseWriter"
+        }
+      ],
+      "documentId": "pkg-middleware",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/api/pkg-middleware.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/api/pkg-middleware.md"
+        }
+      ]
+    },
+    {
+      "id": "api.md",
+      "kind": "page",
+      "title": "Go API",
+      "description": "Go API for github.com/go-chi/chi/v5 across 2 packages.",
+      "tab": "api",
+      "url": "https://reyxnal.github.io/chi-docs/api.html",
+      "markdown": "https://reyxnal.github.io/chi-docs/api.md",
+      "file": "api.md",
+      "searchText": "- [github.com/go-chi/chi/v5](/chi-docs/api/package-root.html): package chi is a small, idiomatic and composable router for building http services. [github.com/go-chi/chi/v5/middleware](/chi-docs/api/pkg-middleware.html):",
+      "documentId": "index",
+      "locale": "en",
+      "contentLocale": "en",
+      "contentVersion": "current",
+      "versionScope": "site",
+      "alternates": [
+        {
+          "locale": "en",
+          "contentVersion": "current",
+          "url": "https://reyxnal.github.io/chi-docs/api.html",
+          "markdown": "https://reyxnal.github.io/chi-docs/api.md"
+        }
+      ]
+    }
+  ]
+}
